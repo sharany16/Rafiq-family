@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>رفيق الأسرة - استوديو الأفلام التربوية المجاني</title>
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f1f5f9;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-btn.active {
+      background-color: #0f766e;
+      color: #ffffff;
+    }
+    .pulse-ring {
+      animation: pulseRing 1.5s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); }
+      70% { box-shadow: 0 0 0 18px rgba(225, 29, 72, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+  <div class="max-w-md mx-auto min-h-screen bg-white shadow-xl flex flex-col relative pb-24">
+    
+    <!-- الهيدر العلوي -->
+    <header class="bg-teal-700 text-white p-4 rounded-b-3xl shadow-md flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-extrabold flex items-center gap-2">
+          <span>🌿 رفيق الأسرة</span>
+          <span class="text-[11px] bg-emerald-400 text-slate-950 px-2 py-0.5 rounded-full font-extrabold">Gemini مجاني 100%</span>
+        </h1>
+        <p id="headerFamilySummary" class="text-teal-100 text-[11px] mt-0.5">مستشار الأسرة المصرية واستوديو الأفلام التربوية</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="openFamilyModal()" class="bg-teal-600 hover:bg-teal-800 px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer border border-teal-500">
+          <span>👨‍👩‍👧‍👦</span>
+          <span>العائلة</span>
+        </button>
+        <button type="button" onclick="openSettingsModal()" class="bg-teal-900 hover:bg-slate-900 px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer" title="مفتاح Gemini">
+          <span>🔑</span>
+          <span>المفتاح</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- شريط تثبيت التطبيق على أندرويد -->
+    <div id="installAppBanner" class="hidden bg-emerald-600 text-white px-4 py-2.5 flex items-center justify-between text-xs">
+      <span class="font-bold">📲 ثبّتي تطبيق رفيق على موبايلك لسهولة الوصول</span>
+      <button type="button" id="installAppBtn" class="bg-white text-emerald-800 font-extrabold px-3 py-1 rounded-lg cursor-pointer">تثبيت</button>
+    </div>
+
+    <!-- شريط اختيار وتعديل الطفل -->
+    <section class="p-3.5 border-b border-slate-100 bg-teal-50/50">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold text-slate-700">بطل الفيلم الحالي:</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="openEditChildModal()" class="text-xs bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg font-bold hover:bg-amber-200 cursor-pointer">
+            ✏️ تعديل الطفل
+          </button>
+          <button type="button" onclick="openAddChildModal()" class="text-xs bg-teal-700 text-white px-2.5 py-1 rounded-lg font-bold hover:bg-teal-800 cursor-pointer">
+            + طفل جديد
+          </button>
+        </div>
+      </div>
+      <div id="childrenBar" class="flex gap-2 overflow-x-auto pb-1"></div>
+    </section>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 p-4 space-y-4">
+
+      <!-- التبويب 1: إنتاج فيلم وحل أسري -->
+      <div id="view-ask" class="space-y-4">
+        
+        <!-- بطاقة حالة مفتاح Gemini -->
+        <div id="geminiStatusBanner" onclick="openSettingsModal()" class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs text-amber-950 flex items-center justify-between cursor-pointer">
+          <div>
+            <p class="font-extrabold">🔑 مفتاح Gemini API المجاني:</p>
+            <p id="geminiKeyStatusText" class="text-[11px] text-amber-800">اضغطي هنا لإدخال مفتاح Gemini المجاني لتوليد الصور والفيديو بالذكاء الاصطناعي</p>
+          </div>
+          <span class="font-bold text-xs shrink-0">إعداد ⬅</span>
+        </div>
+
+        <!-- بطاقة حالة العائلة -->
+        <div onclick="openFamilyModal()" class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 text-xs text-indigo-950 flex items-center justify-between cursor-pointer hover:bg-indigo-100/70">
+          <div class="space-y-0.5">
+            <p class="font-extrabold text-indigo-900">👨‍👩‍👧‍👦 ملف الأسرة (الأب والأم):</p>
+            <p id="familyCardDetails" class="text-[11px] text-indigo-700">اضغطي لإضافة بيانات الأب والأم والظروف الأسرية</p>
+          </div>
+          <span class="text-indigo-700 font-bold text-xs shrink-0">تعديل ⬅</span>
+        </div>
+
+        <!-- زر التسجيل الصوتي -->
+        <div class="bg-slate-50 border-2 border-dashed border-teal-200 rounded-3xl p-4 text-center space-y-2">
+          <button type="button" id="recordBtn" onclick="toggleVoiceRecording()" class="w-16 h-16 mx-auto rounded-full bg-rose-600 text-white flex items-center justify-center text-2xl shadow-lg hover:bg-rose-700 transition cursor-pointer">
+            🎙️
+          </button>
+          <div>
+            <p id="recordStatus" class="font-bold text-slate-700 text-sm">اضغطي واحكي المشكلة بصوتك</p>
+            <p class="text-[11px] text-slate-400">يتم توليد الفيلم والحل باللغة العربية الفصحى مجاناً</p>
+          </div>
+        </div>
+
+        <!-- مربع الكتابة -->
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">تفاصيل الموقف أو المشكلة اليومية:</label>
+          <textarea id="problemInput" rows="3" placeholder="مثلاً: ابني يقضي ساعات طويلة على الهاتف المحمول ويرفض المذاكرة ويتشاجر عند سحب الهاتف..." class="w-full p-3 border border-slate-300 rounded-2xl text-sm focus:outline-none focus:border-teal-600"></textarea>
+        </div>
+
+        <!-- مواقف سريعة جاهزة -->
+        <div>
+          <p class="text-xs font-bold text-slate-500 mb-1.5">مواقف متكررة (اضغطي للاختيار):</p>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setQuickProblem('يقضي ساعات طويلة على الهاتف المحمول ويرفض المذاكرة ويهمل واجباته المدرسية')" class="text-xs bg-slate-100 hover:bg-teal-100 text-slate-700 px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer">📱 إدمان الهاتف</button>
+            <button type="button" onclick="setQuickProblem('يعاند ولا يستمع لنصائح والديه ويرفع صوته أمام الضيوف')" class="text-xs bg-slate-100 hover:bg-teal-100 text-slate-700 px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer">😤 العند أمام الناس</button>
+            <button type="button" onclick="setQuickProblem('يرفض أداء الواجبات المدرسية ويبكي عند فتح الكتب')" class="text-xs bg-slate-100 hover:bg-teal-100 text-slate-700 px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer">📚 رفض المذاكرة</button>
+            <button type="button" onclick="setQuickProblem('يتشاجر مع إخوته الصغار ولا يشارك ألعابه معهم')" class="text-xs bg-slate-100 hover:bg-teal-100 text-slate-700 px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer">👊 الشجار مع الإخوة</button>
+          </div>
+        </div>
+
+        <!-- إعدادات الفيلم -->
+        <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">عدد مشاهد الفيلم:</label>
+            <select id="filmScenesCountSelect" class="w-full p-2 border rounded-xl text-xs font-bold bg-white">
+              <option value="4" selected>4 مشاهد متكاملة (موصى به)</option>
+              <option value="6">6 مشاهد مفصلة (دقيقتان)</option>
+              <option value="8">8 مشاهد طويلة (3 دقائق)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">صوت الراوي (الفصحى):</label>
+            <select id="narratorVoiceSelect" class="w-full p-2 border rounded-xl text-xs font-bold bg-white">
+              <option value="male">صوت راوٍ (رجل - فصحى)</option>
+              <option value="female">صوت راوية (امرأة - فصحى)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- زر التنفيذ -->
+        <button type="button" onclick="generateFreeGeminiMovie()" class="w-full py-3.5 bg-teal-700 hover:bg-teal-800 text-white font-extrabold rounded-2xl shadow-lg text-base flex items-center justify-center gap-2 cursor-pointer">
+          <span>🎬 اصنع الفيلم التربوي والحل الآن (مجاناً)</span>
+        </button>
+      </div>
+
+      <!-- التبويب 2: شاشة العرض السينمائية والحل -->
+      <div id="view-result" class="hidden space-y-4">
+        <button type="button" onclick="switchTab('ask')" class="text-xs text-teal-700 font-bold flex items-center gap-1 cursor-pointer">
+          <span>← العودة لكتابة مشكلة جديدة</span>
+        </button>
+
+        <!-- مشغل الفيديو السينمائي التفاعلي -->
+        <div class="bg-slate-950 text-white rounded-3xl p-4 shadow-2xl space-y-3 border border-slate-800">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-[10px] bg-emerald-500 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">فيلم واقعي بصورة الطفل • الفصحى</span>
+              <h3 id="filmTitle" class="font-bold text-sm mt-1 text-amber-300 truncate">عنوان الفيلم</h3>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button type="button" onclick="startCanvasMoviePlayback(false)" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold px-3 py-2 rounded-xl text-xs cursor-pointer">
+                ▶️ تشغيل
+              </button>
+              <button type="button" onclick="recordAndDownloadVideo()" class="bg-teal-600 hover:bg-teal-500 text-white font-extrabold px-2.5 py-2 rounded-xl text-xs cursor-pointer" title="تحميل الفيديو على الهاتف">
+                ⬇️ حفظ
+              </button>
+            </div>
+          </div>
+
+          <!-- لوحة عرض الفيديو المتحرك (Canvas 9:16) -->
+          <div class="relative w-full aspect-[9/14] bg-black rounded-2xl overflow-hidden border border-slate-700 flex items-center justify-center">
+            <canvas id="cinemaCanvas" width="540" height="840" class="w-full h-full object-cover"></canvas>
+            
+            <!-- عداد المشاهد -->
+            <div class="absolute top-3 right-3 bg-black/80 backdrop-blur-sm text-white text-xs font-bold px-3 py-1 rounded-full border border-white/20">
+              <span id="sceneCounterBadge">المشهد 1 / 4</span>
+            </div>
+
+            <!-- شارة التسجيل عند التحميل -->
+            <div id="recordingBadge" class="hidden absolute top-3 left-3 bg-rose-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full animate-pulse">
+              ⏺️ جاري حفظ الفيديو...
+            </div>
+          </div>
+
+          <!-- شريط التنقل بين مشاهد الفيلم -->
+          <div>
+            <p class="text-[11px] text-slate-400 mb-1.5">مشاهد الفيلم (اضغطي للانتقال لأي مشهد):</p>
+            <div id="scenesTimelineBar" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+          </div>
+
+          <div class="bg-slate-900 p-3 rounded-xl text-xs text-slate-200 border border-slate-800">
+            <span class="font-bold text-emerald-400">💬 سؤال الحوار التربوي مع الطفل بعد الفيلم: </span>
+            <span id="filmDiscussionQuestion"></span>
+          </div>
+        </div>
+
+        <!-- خطة الحل المخصصة للأب والأم بناءً على بيانات العائلة -->
+        <div class="bg-white border border-teal-100 rounded-3xl p-4 shadow-md space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h2 class="font-extrabold text-teal-800 text-sm">👨‍👩‍👧‍👦 خطة الحل المتكاملة للأب والأم</h2>
+            <button type="button" onclick="speakFamilyAdvice()" class="bg-teal-100 text-teal-800 px-3 py-1 rounded-xl text-xs font-bold hover:bg-teal-200 cursor-pointer">
+              🔊 استماع للخطة
+            </button>
+          </div>
+
+          <div class="bg-rose-50 border-r-4 border-rose-500 p-3 rounded-xl">
+            <p class="text-xs font-bold text-rose-800">1. التهدئة وضبط الانفعال:</p>
+            <p id="resCalmDown" class="text-xs text-rose-950 mt-0.5 leading-relaxed"></p>
+          </div>
+
+          <div class="bg-teal-50/80 p-3 rounded-xl">
+            <p class="text-xs font-bold text-teal-900">2. دور الأم الآن:</p>
+            <p id="resMotherRole" class="text-xs text-slate-800 mt-0.5 leading-relaxed"></p>
+          </div>
+
+          <div class="bg-indigo-50/80 p-3 rounded-xl">
+            <p class="text-xs font-bold text-indigo-900">3. دور الأب الداعم:</p>
+            <p id="resFatherRole" class="text-xs text-slate-800 mt-0.5 leading-relaxed"></p>
+          </div>
+
+          <div class="bg-amber-50 p-3 rounded-xl">
+            <p class="text-xs font-bold text-amber-900">⚠️ تصرفات يجب تجنبها في الأسرة:</p>
+            <p id="resAvoid" class="text-xs text-amber-950 mt-0.5 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- التبويب 3: السجل -->
+      <div id="view-history" class="hidden space-y-3">
+        <h2 class="font-extrabold text-slate-800 text-base">🎞️ مكتبة الأفلام والحلول الأسرية</h2>
+        <div id="historyList" class="space-y-3">
+          <p class="text-xs text-slate-400 text-center py-8">لا توجد أفلام منتجة بعد.</p>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- شريط التنقل السفلي -->
+    <nav class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-white border-t border-slate-200 p-2 flex justify-around shadow-lg z-30">
+      <button type="button" id="tab-ask" onclick="switchTab('ask')" class="tab-btn active flex-1 py-2 rounded-xl text-xs font-bold flex flex-col items-center gap-1 cursor-pointer">
+        <span>🎙️</span>
+        <span>إنتاج فيلم</span>
+      </button>
+      <button type="button" id="tab-result" onclick="switchTab('result')" class="tab-btn flex-1 py-2 rounded-xl text-xs font-bold flex flex-col items-center gap-1 text-slate-600 cursor-pointer">
+        <span>🎬</span>
+        <span>شاشة العرض</span>
+      </button>
+      <button type="button" id="tab-history" onclick="switchTab('history')" class="tab-btn flex-1 py-2 rounded-xl text-xs font-bold flex flex-col items-center gap-1 text-slate-600 cursor-pointer">
+        <span>🎞️</span>
+        <span>المكتبة</span>
+      </button>
+    </nav>
+
+    <!-- شاشة التحميل وشريط التقدم الحي -->
+    <div id="loadingOverlay" class="hidden fixed inset-0 bg-slate-900/90 backdrop-blur-sm z-50 flex items-center justify-center p-6">
+      <div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center space-y-4 shadow-2xl">
+        <div class="w-14 h-14 border-4 border-teal-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+        <h3 class="font-extrabold text-slate-800 text-base">جاري إنتاج الفيلم والحل الأسري...</h3>
+        <p id="loadingStepText" class="text-xs text-teal-700 font-bold leading-relaxed">تحليل بيانات الأسرة والمشكلة عبر Gemini...</p>
+        <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+          <div id="productionProgressBar" class="bg-teal-600 h-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+        <p id="productionPercentText" class="text-xs font-extrabold text-slate-600">10%</p>
+      </div>
+    </div>
+
+    <!-- نافذة إضافة / تعديل بيانات الطفل -->
+    <div id="childModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto">
+      <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl my-auto">
+        <div class="flex justify-between items-center border-b pb-2">
+          <h3 id="childModalTitle" class="font-extrabold text-teal-800">بيانات الطفل وصورته</h3>
+          <button type="button" onclick="closeChildModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg cursor-pointer">✕</button>
+        </div>
+        <input type="hidden" id="editingChildId" value="" />
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">اسم الطفل:</label>
+          <input type="text" id="childNameInput" placeholder="مثلاً: يونس أو مريم" class="w-full p-2.5 border rounded-xl text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">النوع:</label>
+            <select id="childGenderInput" class="w-full p-2.5 border rounded-xl text-sm">
+              <option value="ولد">ولد</option>
+              <option value="بنت">بنت</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">العمر (بالسنوات):</label>
+            <input type="number" id="childAgeInput" value="8" min="2" max="17" class="w-full p-2.5 border rounded-xl text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">المرحلة الدراسية:</label>
+          <input type="text" id="childGradeInput" placeholder="مثلاً: الصف الثالث الابتدائي" class="w-full p-2.5 border rounded-xl text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">سمات الطفل الشخصية:</label>
+          <input type="text" id="childTraitsInput" placeholder="مثلاً: عنيد، حساس، ذكي، سريع الغضب..." class="w-full p-2.5 border rounded-xl text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">صورة واضحة لوجه الطفل (لدمجها في مشاهد الفيلم):</label>
+          <div class="flex items-center gap-3">
+            <img id="childPhotoPreview" src="" alt="معاينة" class="hidden w-12 h-12 rounded-full object-cover border-2 border-teal-500" />
+            <input type="file" id="childPhotoInput" accept="image/*" class="w-full text-xs border p-2 rounded-xl" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="saveChildProfile()" class="flex-1 py-3 bg-teal-700 text-white font-bold rounded-xl hover:bg-teal-800 cursor-pointer">
+            حفظ البيانات
+          </button>
+          <button type="button" id="deleteChildBtn" onclick="deleteCurrentChild()" class="hidden px-4 py-3 bg-rose-100 text-rose-700 font-bold rounded-xl hover:bg-rose-200 cursor-pointer">
+            🗑️ حذف
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- نافذة بيانات العائلة الكاملة -->
+    <div id="familyModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto">
+      <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl my-auto">
+        <div class="flex justify-between items-center border-b pb-2">
+          <h3 class="font-extrabold text-indigo-900">👨‍👩‍👧‍👦 بيانات الأب والأم والأسرة</h3>
+          <button type="button" onclick="closeFamilyModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg cursor-pointer">✕</button>
+        </div>
+        <p class="text-[11px] text-slate-500">تساعد هذه البيانات الذكاء الاصطناعي في صياغة حلول واقعية تناسب ظروف أسرتكم وتوزيع الأدوار بين الأب والأم.</p>
+        
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">اسم الأم:</label>
+            <input type="text" id="motherNameInput" placeholder="مثلاً: سارة" class="w-full p-2 border rounded-xl text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">عمل الأم / تواجدها:</label>
+            <select id="motherWorkInput" class="w-full p-2 border rounded-xl text-xs">
+              <option value="ربة منزل ومتواجدة مع الأطفال">ربة منزل</option>
+              <option value="أم عاملة وتعود عصراً">أم عاملة</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">اسم الأب:</label>
+            <input type="text" id="fatherNameInput" placeholder="مثلاً: أحمد" class="w-full p-2 border rounded-xl text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">طبيعة عمل الأب:</label>
+            <select id="fatherWorkInput" class="w-full p-2 border rounded-xl text-xs">
+              <option value="يتواجد يومياً في المساء">يتواجد مساءً</option>
+              <option value="يعمل لساعات طويلة أو مسافر">ساعات عمل طويلة / مسافر</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">أسلوب التربية والظروف الأسرية:</label>
+          <textarea id="familyContextInput" rows="2" placeholder="مثلاً: لديه أخ أصغر منه يغار منه، أو الجد والجدة يتدخلان في التربية..." class="w-full p-2 border rounded-xl text-xs"></textarea>
+        </div>
+
+        <button type="button" onclick="saveFamilyProfile()" class="w-full py-3 bg-indigo-700 text-white font-bold rounded-xl hover:bg-indigo-800 cursor-pointer">
+          حفظ بيانات العائلة
+        </button>
+      </div>
+    </div>
+
+    <!-- نافذة مفتاح Gemini المجاني فقط -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl">
+        <div class="flex justify-between items-center border-b pb-2">
+          <h3 class="font-extrabold text-teal-800">🔑 مفتاح Gemini API المجاني</h3>
+          <button type="button" onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg cursor-pointer">✕</button>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          احصلي على مفتاح مجاني تماماً من <strong>Google AI Studio</strong> وضعيه هنا؛ سيتولى Gemini توليد صور مشاهد الطفل وتحريكها كفيديو كامل بالصوت الفصيح مجاناً.
+        </p>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Gemini API Key:</label>
+          <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." class="w-full p-2.5 border rounded-xl text-sm text-left" dir="ltr" />
+        </div>
+        <button type="button" onclick="saveApiKey()" class="w-full py-3 bg-teal-700 text-white font-bold rounded-xl hover:bg-teal-800 cursor-pointer">
+          حفظ وتفعيل المفتاح المجاني
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    var appState = {
+      geminiKey: localStorage.getItem('rafiq_gemini_key') || '',
+      family: JSON.parse(localStorage.getItem('rafiq_family') || 'null') || {
+        motherName: 'الأم',
+        motherWork: 'ربة منزل ومتواجدة مع الأطفال',
+        fatherName: 'الأب',
+        fatherWork: 'يتواجد يومياً في المساء',
+        context: 'أسرة مصرية تسعى لتربية أبنائها بالهدوء والحوار دون ضرب'
+      },
+      children: JSON.parse(localStorage.getItem('rafiq_children') || '[]'),
+      selectedChildId: localStorage.getItem('rafiq_selected_child') || '',
+      history: JSON.parse(localStorage.getItem('rafiq_history') || '[]'),
+      currentFilm: null,
+      loadedSceneImages: [],
+      isRecording: false,
+      recognition: null,
+      animFrameId: null,
+      playbackStartTime: 0,
+      isPlaying: false,
+      sceneDurationMs: 9000,
+      deferredPrompt: null
+    };
+
+    if (appState.children.length === 0) {
+      var defaultChild = {
+        id: 'child_1',
+        name: 'يونس',
+        gender: 'ولد',
+        age: 8,
+        grade: 'الصف الثالث الابتدائي',
+        traits: 'نشيط، يحب الألعاب الإلكترونية، عنيد أحياناً',
+        photo: ''
+      };
+      appState.children.push(defaultChild);
+      appState.selectedChildId = defaultChild.id;
+      localStorage.setItem('rafiq_children', JSON.stringify(appState.children));
+      localStorage.setItem('rafiq_selected_child', appState.selectedChildId);
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('geminiKeyInput').value = appState.geminiKey;
+      updateKeyBanner();
+      updateFamilyUI();
+      renderChildrenBar();
+      renderHistoryList();
+      setupSpeechRecognition();
+    });
+
+    // دعم التثبيت كتطبيق PWA / Android
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      appState.deferredPrompt = e;
+      document.getElementById('installAppBanner').classList.remove('hidden');
+    });
+
+    document.getElementById('installAppBtn').addEventListener('click', function() {
+      if (!appState.deferredPrompt) return;
+      appState.deferredPrompt.prompt();
+      appState.deferredPrompt.userChoice.then(function() {
+        appState.deferredPrompt = null;
+        document.getElementById('installAppBanner').classList.add('hidden');
+      });
+    });
+
+    function updateKeyBanner() {
+      var banner = document.getElementById('geminiStatusBanner');
+      var txt = document.getElementById('geminiKeyStatusText');
+      if (appState.geminiKey) {
+        banner.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs text-emerald-950 flex items-center justify-between cursor-pointer';
+        txt.textContent = '✅ المفتاح مفعّل وجاهز لتوليد مشاهد الطفل وتحريكها مجاناً';
+        txt.className = 'text-[11px] text-emerald-700 font-bold';
+      }
+    }
+
+    function updateFamilyUI() {
+      var f = appState.family;
+      document.getElementById('familyCardDetails').textContent =
+        'الأم: ' + f.motherName + ' (' + f.motherWork + ') • الأب: ' + f.fatherName + ' (' + f.fatherWork + ')';
+      document.getElementById('headerFamilySummary').textContent =
+        'أسرة ' + f.fatherName + ' و' + f.motherName + ' • ' + appState.children.length + ' أطفال';
+    }
+
+    window.switchTab = function(tabName) {
+      var views = ['ask', 'result', 'history'];
+      for (var i = 0; i < views.length; i++) {
+        var v = views[i];
+        document.getElementById('view-' + v).classList.add('hidden');
+        var btn = document.getElementById('tab-' + v);
+        btn.classList.remove('active');
+        btn.classList.add('text-slate-600');
+      }
+      document.getElementById('view-' + tabName).classList.remove('hidden');
+      var activeBtn = document.getElementById('tab-' + tabName);
+      activeBtn.classList.add('active');
+      activeBtn.classList.remove('text-slate-600');
+    };
+
+    window.openFamilyModal = function() {
+      var f = appState.family;
+      document.getElementById('motherNameInput').value = f.motherName || '';
+      document.getElementById('motherWorkInput').value = f.motherWork || 'ربة منزل ومتواجدة مع الأطفال';
+      document.getElementById('fatherNameInput').value = f.fatherName || '';
+      document.getElementById('fatherWorkInput').value = f.fatherWork || 'يتواجد يومياً في المساء';
+      document.getElementById('familyContextInput').value = f.context || '';
+      document.getElementById('familyModal').classList.remove('hidden');
+    };
+    window.closeFamilyModal = function() {
+      document.getElementById('familyModal').classList.add('hidden');
+    };
+    window.saveFamilyProfile = function() {
+      appState.family = {
+        motherName: document.getElementById('motherNameInput').value.trim() || 'الأم',
+        motherWork: document.getElementById('motherWorkInput').value,
+        fatherName: document.getElementById('fatherNameInput').value.trim() || 'الأب',
+        fatherWork: document.getElementById('fatherWorkInput').value,
+        context: document.getElementById('familyContextInput').value.trim()
+      };
+      localStorage.setItem('rafiq_family', JSON.stringify(appState.family));
+      updateFamilyUI();
+      closeFamilyModal();
+    };
+
+    window.openAddChildModal = function() {
+      document.getElementById('childModalTitle').textContent = 'إضافة طفل جديد';
+      document.getElementById('editingChildId').value = '';
+      document.getElementById('childNameInput').value = '';
+      document.getElementById('childGenderInput').value = 'ولد';
+      document.getElementById('childAgeInput').value = '8';
+      document.getElementById('childGradeInput').value = '';
+      document.getElementById('childTraitsInput').value = '';
+      document.getElementById('childPhotoInput').value = '';
+      document.getElementById('childPhotoPreview').classList.add('hidden');
+      document.getElementById('deleteChildBtn').classList.add('hidden');
+      document.getElementById('childModal').classList.remove('hidden');
+    };
+
+    window.openEditChildModal = function() {
+      var child = getSelectedChild();
+      if (!child) return;
+      document.getElementById('childModalTitle').textContent = 'تعديل بيانات: ' + child.name;
+      document.getElementById('editingChildId').value = child.id;
+      document.getElementById('childNameInput').value = child.name;
+      document.getElementById('childGenderInput').value = child.gender;
+      document.getElementById('childAgeInput').value = child.age;
+      document.getElementById('childGradeInput').value = child.grade || '';
+      document.getElementById('childTraitsInput').value = child.traits || '';
+      document.getElementById('childPhotoInput').value = '';
+
+      var preview = document.getElementById('childPhotoPreview');
+      if (child.photo) {
+        preview.src = child.photo;
+        preview.classList.remove('hidden');
+      } else {
+        preview.classList.add('hidden');
+      }
+
+      if (appState.children.length > 1) {
+        document.getElementById('deleteChildBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('deleteChildBtn').classList.add('hidden');
+      }
+      document.getElementById('childModal').classList.remove('hidden');
+    };
+
+    window.closeChildModal = function() {
+      document.getElementById('childModal').classList.add('hidden');
+    };
+
+    window.saveChildProfile = function() {
+      var editId = document.getElementById('editingChildId').value;
+      var name = document.getElementById('childNameInput').value.trim();
+      var gender = document.getElementById('childGenderInput').value;
+      var age = document.getElementById('childAgeInput').value;
+      var grade = document.getElementById('childGradeInput').value.trim() || 'المرحلة الابتدائية';
+      var traits = document.getElementById('childTraitsInput').value.trim();
+      var fileInput = document.getElementById('childPhotoInput');
+
+      if (!name) {
+        alert('من فضلك اكتبي اسم الطفل');
+        return;
+      }
+
+      var commitChildData = function(newPhotoBase64) {
+        if (editId) {
+          for (var i = 0; i < appState.children.length; i++) {
+            if (appState.children[i].id === editId) {
+              appState.children[i].name = name;
+              appState.children[i].gender = gender;
+              appState.children[i].age = age;
+              appState.children[i].grade = grade;
+              appState.children[i].traits = traits;
+              if (newPhotoBase64) {
+                appState.children[i].photo = newPhotoBase64;
+              }
+              break;
+            }
+          }
+        } else {
+          var newChild = {
+            id: 'child_' + Date.now(),
+            name: name,
+            gender: gender,
+            age: age,
+            grade: grade,
+            traits: traits,
+            photo: newPhotoBase64 || ''
+          };
+          appState.children.push(newChild);
+          appState.selectedChildId = newChild.id;
+          localStorage.setItem('rafiq_selected_child', newChild.id);
+        }
+
+        localStorage.setItem('rafiq_children', JSON.stringify(appState.children));
+        updateFamilyUI();
+        renderChildrenBar();
+        closeChildModal();
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          commitChildData(e.target.result);
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        commitChildData(null);
+      }
+    };
+
+    window.deleteCurrentChild = function() {
+      var editId = document.getElementById('editingChildId').value;
+      if (!editId || appState.children.length <= 1) return;
+      if (!confirm('هل أنت متأكدة من حذف ملف هذا الطفل؟')) return;
+
+      appState.children = appState.children.filter(function(c) { return c.id !== editId; });
+      appState.selectedChildId = appState.children[0].id;
+      localStorage.setItem('rafiq_children', JSON.stringify(appState.children));
+      localStorage.setItem('rafiq_selected_child', appState.selectedChildId);
+      updateFamilyUI();
+      renderChildrenBar();
+      closeChildModal();
+    };
+
+    window.openSettingsModal = function() {
+      document.getElementById('settingsModal').classList.remove('hidden');
+    };
+    window.closeSettingsModal = function() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    };
+    window.saveApiKey = function() {
+      appState.geminiKey = document.getElementById('geminiKeyInput').value.trim();
+      localStorage.setItem('rafiq_gemini_key', appState.geminiKey);
+      updateKeyBanner();
+      closeSettingsModal();
+      alert('تم حفظ مفتاح Gemini المجاني بنجاح!');
+    };
+
+    function renderChildrenBar() {
+      var bar = document.getElementById('childrenBar');
+      bar.innerHTML = '';
+      for (var i = 0; i < appState.children.length; i++) {
+        var c = appState.children[i];
+        var isSelected = c.id === appState.selectedChildId;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'flex items-center gap-2 px-3 py-2 rounded-2xl border text-xs font-bold shrink-0 cursor-pointer ' +
+          (isSelected ? 'bg-teal-700 text-white border-teal-700 shadow' : 'bg-white text-slate-700 border-slate-200');
+        btn.setAttribute('data-id', c.id);
+        btn.onclick = function() {
+          appState.selectedChildId = this.getAttribute('data-id');
+          localStorage.setItem('rafiq_selected_child', appState.selectedChildId);
+          renderChildrenBar();
+        };
+        var avatar = c.photo ? '<img src="' + c.photo + '" class="w-6 h-6 rounded-full object-cover border border-white" />' : '<span>🧒</span>';
+        btn.innerHTML = avatar + '<span>' + c.name + ' (' + c.age + ' س)</span>';
+        bar.appendChild(btn);
+      }
+    }
+
+    function getSelectedChild() {
+      for (var i = 0; i < appState.children.length; i++) {
+        if (appState.children[i].id === appState.selectedChildId) {
+          return appState.children[i];
+        }
+      }
+      return appState.children[0];
+    }
+
+    window.setQuickProblem = function(text) {
+      document.getElementById('problemInput').value = text;
+    };
+
+    function setupSpeechRecognition() {
+      var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
+      appState.recognition = new SpeechRecognition();
+      appState.recognition.lang = 'ar-EG';
+      appState.recognition.continuous = false;
+      appState.recognition.interimResults = false;
+
+      appState.recognition.onresult = function(event) {
+        var transcript = event.results[0][0].transcript;
+        document.getElementById('problemInput').value = transcript;
+        stopRecordingUI();
+      };
+      appState.recognition.onerror = function() { stopRecordingUI(); };
+      appState.recognition.onend = function() { stopRecordingUI(); };
+    }
+
+    window.toggleVoiceRecording = function() {
+      if (!appState.recognition) {
+        alert('متصفحك لا يدعم التسجيل الصوتي المباشر، يمكنك كتابة المشكلة.');
+        return;
+      }
+      if (!appState.isRecording) {
+        appState.isRecording = true;
+        document.getElementById('recordBtn').classList.add('pulse-ring');
+        document.getElementById('recordStatus').textContent = 'جاري الاستماع... تحدثي الآن';
+        appState.recognition.start();
+      } else {
+        appState.recognition.stop();
+        stopRecordingUI();
+      }
+    };
+
+    function stopRecordingUI() {
+      appState.isRecording = false;
+      document.getElementById('recordBtn').classList.remove('pulse-ring');
+      document.getElementById('recordStatus').textContent = 'اضغطي واحكي المشكلة بصوتك';
+    }
+
+    function updateProgress(percent, text) {
+      document.getElementById('productionProgressBar').style.width = percent + '%';
+      document.getElementById('productionPercentText').textContent = percent + '%';
+      document.getElementById('loadingStepText').textContent = text;
+    }
+
+    window.generateFreeGeminiMovie = async function() {
+      var problemText = document.getElementById('problemInput').value.trim();
+      if (!problemText) {
+        alert('من فضلك اكتبي أو احكي المشكلة أولاً.');
+        return;
+      }
+
+      if (!appState.geminiKey) {
+        alert('يرجى إدخال مفتاح Gemini API المجاني أولاً.');
+        openSettingsModal();
+        return;
+      }
+
+      var child = getSelectedChild();
+      var family = appState.family;
+      var sceneCount = parseInt(document.getElementById('filmScenesCountSelect').value, 10);
+
+      var overlay = document.getElementById('loadingOverlay');
+      overlay.classList.remove('hidden');
+      updateProgress(10, '1/2 تحليل بيانات الأسرة والطفل وتأليف السيناريو بالفصحى...');
+
+      try {
+        var filmPlan = await generateScriptWithGemini(family, child, problemText, sceneCount);
+
+        for (var i = 0; i < filmPlan.scenes.length; i++) {
+          var pct = 25 + Math.floor((i / filmPlan.scenes.length) * 65);
+          updateProgress(pct, '2/2 رسم وتوليد المشهد (' + (i + 1) + ' من ' + filmPlan.scenes.length + ') بصورة ' + child.name + '...');
+          var sceneImgDataUrl = await generateSceneImageWithGemini(child, filmPlan.scenes[i].image_prompt_en);
+          filmPlan.scenes[i].imageUrl = sceneImgDataUrl;
+        }
+
+        updateProgress(95, 'تجهيز مشغل الفيديو السينمائي بالصوت الفصيح...');
+        await preloadAllSceneImages(filmPlan.scenes);
+
+        appState.currentFilm = filmPlan;
+        saveToHistory(child, problemText, filmPlan);
+        renderFilmAndFamilyPlan(filmPlan);
+
+        updateProgress(100, 'تم الإنتاج بنجاح!');
+        overlay.classList.add('hidden');
+        switchTab('result');
+        startCanvasMoviePlayback(false);
+      } catch (err) {
+        overlay.classList.add('hidden');
+        alert('حدث خطأ أثناء الاتصال بـ Gemini: ' + err.message);
+      }
+    };
+
+    async function generateScriptWithGemini(family, child, problemText, sceneCount) {
+      var sysPrompt = 'أنت مستشار تربوي وأسري مصري ومخرج أفلام تربوية للأطفال باللغة العربية الفصحى الميسرة والمضبوطة بالتشكيل. أجب بصيغة JSON فقط بدون أي نص خارجي. المطلوب: 1) خطة تربوية متكاملة تراعي بيانات الأب والأم والظروف الأسرية. 2) سيناريو فيلم واقعي (Live-Action Photorealistic، ليس كرتون) مكون من ' + sceneCount + ' مشهداً متسلسلاً يضع الطفل الحقيقي داخل المشكلة، ثم يوضح الضرر والعواقب الواقعية التي ستحدث له لاحقاً إذا استمر في الخطأ، ثم يقدم النصيحة ويُظهر كيف يصحح خطأه وينجح. جميع النصوص العربية يجب أن تكون باللغة العربية الفصحى السليمة. الهيكل المطلوب: {"calm_down":"...","mother_role":"دور الأم بالتفصيل","father_role":"دور الأب الداعم بالتفصيل","avoid_doing":"تحذير أسري","film_title":"...","discussion_question":"...","scenes":[{"scene_number":1,"stage_label":"المشهد 1: داخل الموقف","narration_fusha":"التعليق الصوتي للمشهد بالفصحى (18-25 كلمة)","subtitle_fusha":"جملة الترجمة على الشاشة بالفصحى","image_prompt_en":"Photorealistic cinematic live-action scene of an Egyptian child in a real home/school setting [describe action clearly], warm natural lighting, vertical 9:16 portrait"}]}';
+
+      var userMsg = 'بيانات الأسرة: الأم ' + family.motherName + ' (' + family.motherWork + ')، الأب ' + family.fatherName + ' (' + family.fatherWork + ')، الظروف الأسرية: ' + family.context + '. بيانات الطفل: الاسم ' + child.name + '، النوع ' + child.gender + '، العمر ' + child.age + ' سنوات، المرحلة ' + child.grade + '، السمات: ' + (child.traits || 'طبيعي') + '. المشكلة: ' + problemText + '. عدد المشاهد المطلوبة بالضبط: ' + sceneCount;
+
+      var response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + appState.geminiKey, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: sysPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: userMsg }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+
+      var data = await response.json();
+      if (!response.ok) {
+        throw new Error((data.error && data.error.message) || 'تعذر الاتصال بـ Gemini');
+      }
+      return JSON.parse(data.candidates[0].content.parts[0].text);
+    }
+
+    async function generateSceneImageWithGemini(child, promptEn) {
+      var parts = [];
+      var fullPrompt = promptEn;
+
+      if (child.photo && child.photo.indexOf('base64,') !== -1) {
+        var mimeType = child.photo.split(';')[0].split(':')[1];
+        var base64Data = child.photo.split('base64,')[1];
+        parts.push({
+          inlineData: {
+            mimeType: mimeType,
+            data: base64Data
+          }
+        });
+        fullPrompt = 'Using the exact real face and identity of the child in the attached reference photo, generate a photorealistic live-action cinematic movie frame (NOT cartoon): ' + promptEn;
+      }
+
+      parts.push({ text: fullPrompt });
+
+      try {
+        var response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=' + appState.geminiKey, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: parts }]
+          })
+        });
+
+        var data = await response.json();
+        if (response.ok && data.candidates && data.candidates[0].content && data.candidates[0].content.parts) {
+          var resParts = data.candidates[0].content.parts;
+          for (var i = 0; i < resParts.length; i++) {
+            if (resParts[i].inlineData && resParts[i].inlineData.data) {
+              var outMime = resParts[i].inlineData.mimeType || 'image/png';
+              return 'data:' + outMime + ';base64,' + resParts[i].inlineData.data;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Fallback to child photo if image generation quota reached:', e);
+      }
+
+      return child.photo || '';
+    }
+
+    function preloadAllSceneImages(scenes) {
+      appState.loadedSceneImages = [];
+      var promises = scenes.map(function(scene, idx) {
+        return new Promise(function(resolve) {
+          if (!scene.imageUrl) {
+            appState.loadedSceneImages[idx] = null;
+            resolve();
+            return;
+          }
+          var img = new Image();
+          img.onload = function() {
+            appState.loadedSceneImages[idx] = img;
+            resolve();
+          };
+          img.onerror = function() {
+            appState.loadedSceneImages[idx] = null;
+            resolve();
+          };
+          img.src = scene.imageUrl;
+        });
+      });
+      return Promise.all(promises);
+    }
+
+    function renderFilmAndFamilyPlan(film) {
+      document.getElementById('filmTitle').textContent = film.film_title;
+      document.getElementById('filmDiscussionQuestion').textContent = film.discussion_question;
+      document.getElementById('resCalmDown').textContent = film.calm_down;
+      document.getElementById('resMotherRole').textContent = film.mother_role;
+      document.getElementById('resFatherRole').textContent = film.father_role;
+      document.getElementById('resAvoid').textContent = film.avoid_doing;
+
+      var timeline = document.getElementById('scenesTimelineBar');
+      timeline.innerHTML = '';
+      for (var i = 0; i < film.scenes.length; i++) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-teal-700 text-xs font-bold text-white shrink-0 border border-slate-700 cursor-pointer';
+        btn.textContent = 'مشهد ' + (i + 1);
+        btn.setAttribute('data-idx', i);
+        btn.onclick = function() {
+          var idx = parseInt(this.getAttribute('data-idx'), 10);
+          jumpToCanvasScene(idx);
+        };
+        timeline.appendChild(btn);
+      }
+
+      drawCanvasFrame(0, 0);
+    }
+
+    function drawCanvasFrame(sceneIndex, progressInScene) {
+      var canvas = document.getElementById('cinemaCanvas');
+      var ctx = canvas.getContext('2d');
+      var w = canvas.width;
+      var h = canvas.height;
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, w, h);
+
+      var film = appState.currentFilm;
+      if (!film || !film.scenes[sceneIndex]) return;
+      var scene = film.scenes[sceneIndex];
+      var img = appState.loadedSceneImages[sceneIndex];
+
+      var zoom = 1.0 + (progressInScene * 0.14);
+      var panX = Math.sin(progressInScene * Math.PI) * 16 * (sceneIndex % 2 === 0 ? 1 : -1);
+      var panY = -progressInScene * 12;
+
+      ctx.save();
+      ctx.translate(w / 2 + panX, h / 2 + panY);
+      ctx.scale(zoom, zoom);
+
+      if (img) {
+        var imgRatio = img.width / img.height;
+        var canvasRatio = w / h;
+        var drawW, drawH;
+        if (imgRatio > canvasRatio) {
+          drawH = h;
+          drawW = h * imgRatio;
+        } else {
+          drawW = w;
+          drawH = w / imgRatio;
+        }
+        ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      } else {
+        var grad = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+        grad.addColorStop(0, '#0f766e');
+        grad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(-w / 2, -h / 2, w, h);
+      }
+      ctx.restore();
+
+      var bottomGrad = ctx.createLinearGradient(0, h * 0.58, 0, h);
+      bottomGrad.addColorStop(0, 'rgba(0,0,0,0)');
+      bottomGrad.addColorStop(0.5, 'rgba(0,0,0,0.82)');
+      bottomGrad.addColorStop(1, 'rgba(0,0,0,0.96)');
+      ctx.fillStyle = bottomGrad;
+      ctx.fillRect(0, h * 0.58, w, h * 0.42);
+
+      var totalProgress = (sceneIndex + progressInScene) / film.scenes.length;
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      ctx.fillRect(0, 0, w, 8);
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(0, 0, w * totalProgress, 8);
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 26px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      wrapArabicText(ctx, scene.subtitle_fusha, w / 2, h - 135, w - 50, 38);
+    }
+
+    function wrapArabicText(ctx, text, x, y, maxWidth, lineHeight) {
+      if (!text) return;
+      var words = text.split(' ');
+      var line = '';
+      var lines = [];
+
+      for (var n = 0; n < words.length; n++) {
+        var testLine = line + words[n] + ' ';
+        var metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          lines.push(line.trim());
+          line = words[n] + ' ';
+        } else {
+          line = testLine;
+        }
+      }
+      lines.push(line.trim());
+
+      for (var k = 0; k < lines.length; k++) {
+        ctx.fillText(lines[k], x, y + (k * lineHeight));
+      }
+    }
+
+    window.startCanvasMoviePlayback = function(onFinishCallback) {
+      if (!appState.currentFilm) return;
+      if (appState.animFrameId) cancelAnimationFrame(appState.animFrameId);
+      window.speechSynthesis.cancel();
+
+      appState.isPlaying = true;
+      appState.playbackStartTime = performance.now();
+      var lastSpokenScene = -1;
+      var totalScenes = appState.currentFilm.scenes.length;
+
+      function animateLoop(now) {
+        if (!appState.isPlaying) return;
+        var elapsed = now - appState.playbackStartTime;
+        var sceneIdx = Math.floor(elapsed / appState.sceneDurationMs);
+
+        if (sceneIdx >= totalScenes) {
+          appState.isPlaying = false;
+          drawCanvasFrame(totalScenes - 1, 1);
+          if (typeof onFinishCallback === 'function') onFinishCallback();
+          return;
+        }
+
+        if (sceneIdx !== lastSpokenScene) {
+          lastSpokenScene = sceneIdx;
+          document.getElementById('sceneCounterBadge').textContent = 'المشهد ' + (sceneIdx + 1) + ' / ' + totalScenes;
+          speakFushaText(appState.currentFilm.scenes[sceneIdx].narration_fusha);
+        }
+
+        var progressInScene = (elapsed % appState.sceneDurationMs) / appState.sceneDurationMs;
+        drawCanvasFrame(sceneIdx, progressInScene);
+        appState.animFrameId = requestAnimationFrame(animateLoop);
+      }
+
+      appState.animFrameId = requestAnimationFrame(animateLoop);
+    };
+
+    window.jumpToCanvasScene = function(sceneIdx) {
+      if (!appState.currentFilm) return;
+      appState.isPlaying = false;
+      if (appState.animFrameId) cancelAnimationFrame(appState.animFrameId);
+      document.getElementById('sceneCounterBadge').textContent = 'المشهد ' + (sceneIdx + 1) + ' / ' + appState.currentFilm.scenes.length;
+      drawCanvasFrame(sceneIdx, 0.3);
+      speakFushaText(appState.currentFilm.scenes[sceneIdx].narration_fusha);
+    };
+
+    window.recordAndDownloadVideo = function() {
+      if (!appState.currentFilm) return;
+      var canvas = document.getElementById('cinemaCanvas');
+      if (!canvas.captureStream) {
+        alert('متصفحك لا يدعم تصدير الفيديو مباشرة، يمكنك تشغيله من شاشة العرض.');
+        return;
+      }
+
+      var stream = canvas.captureStream(30);
+      var recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      var chunks = [];
+
+      recorder.ondataavailable = function(e) {
+        if (e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = function() {
+        document.getElementById('recordingBadge').classList.add('hidden');
+        var blob = new Blob(chunks, { type: 'video/webm' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'فيلم-رفيق-التربوي.webm';
+        a.click();
+      };
+
+      document.getElementById('recordingBadge').classList.remove('hidden');
+      recorder.start();
+      startCanvasMoviePlayback(function() {
+        recorder.stop();
+      });
+    };
+
+    window.speakFamilyAdvice = function() {
+      if (!appState.currentFilm) return;
+      var txt = appState.currentFilm.calm_down + '. ' + appState.currentFilm.mother_role + '. ' + appState.currentFilm.father_role;
+      speakFushaText(txt);
+    };
+
+    function speakFushaText(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      window.speechSynthesis.cancel();
+      var utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'ar-SA';
+      utterance.rate = 0.92;
+
+      var voices = window.speechSynthesis.getVoices();
+      var preferredGender = document.getElementById('narratorVoiceSelect').value;
+      for (var i = 0; i < voices.length; i++) {
+        if (voices[i].lang.indexOf('ar') === 0) {
+          var vName = voices[i].name.toLowerCase();
+          if (preferredGender === 'male' && (vName.indexOf('male') !== -1 || vName.indexOf('tarik') !== -1 || vName.indexOf('naayf') !== -1)) {
+            utterance.voice = voices[i];
+            break;
+          }
+          if (preferredGender === 'female' && (vName.indexOf('female') !== -1 || vName.indexOf('laila') !== -1 || vName.indexOf('salma') !== -1)) {
+            utterance.voice = voices[i];
+            break;
+          }
+        }
+      }
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function saveToHistory(child, problemText, filmData) {
+      appState.history.unshift({
+        id: Date.now(),
+        childName: child.name,
+        title: filmData.film_title,
+        problem: problemText,
+        date: new Date().toLocaleDateString('ar-EG'),
+        film: filmData
+      });
+      localStorage.setItem('rafiq_history', JSON.stringify(appState.history));
+      renderHistoryList();
+    }
+
+    function renderHistoryList() {
+      var list = document.getElementById('historyList');
+      if (appState.history.length === 0) return;
+      list.innerHTML = '';
+      for (var i = 0; i < appState.history.length; i++) {
+        var item = appState.history[i];
+        var card = document.createElement('div');
+        card.className = 'bg-slate-50 border border-slate-200 p-3 rounded-2xl space-y-1 cursor-pointer hover:border-teal-500';
+        card.setAttribute('data-hidx', i);
+        card.onclick = async function() {
+          var hIdx = parseInt(this.getAttribute('data-hidx'), 10);
+          appState.currentFilm = appState.history[hIdx].film;
+          await preloadAllSceneImages(appState.currentFilm.scenes);
+          renderFilmAndFamilyPlan(appState.currentFilm);
+          switchTab('result');
+        };
+        card.innerHTML = '<div class="flex justify-between text-xs font-bold text-teal-800">' +
+          '<span>🎬 ' + (item.title || item.childName) + '</span>' +
+          '<span class="text-slate-400">' + item.date + '</span>' +
+          '</div>' +
+          '<p class="text-xs text-slate-600">' + item.problem + '</p>';
+        list.appendChild(card);
+      }
+    }
+
+    // تسجيل Service Worker للعمل كتطبيق أندرويد PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./service-worker.js')
+          .then(function() { console.log('Service Worker Registered'); })
+          .catch(function(err) { console.log('Service Worker Error:', err); });
+      });
+    }
+  </script>
+</body>
+</html>
